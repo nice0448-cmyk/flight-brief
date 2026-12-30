@@ -1,7 +1,15 @@
-const V = 'brief-320600fb5c74';
+const V = 'brief-ff32d8522d91';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 addEventListener('install', e => e.waitUntil(
-  caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))));
+  (async () => {
+    const salt = async c => (await (await c.match('index.html'))?.text())?.match(/"salt":"([^"]+)"/)?.[1];
+    const old = (await caches.keys()).filter(k => k.startsWith('brief-') && k !== V);
+    const c = await caches.open(V);
+    await c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})));
+    const now = await salt(c);
+    // 비밀번호가 바뀌었으면 기다리지 않고 바로 새 버전을 쓴다
+    for (const k of old) if (await salt(await caches.open(k)) !== now) return skipWaiting();
+  })()));
 addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('brief-') && x !== V).map(x => caches.delete(x))))
     .then(() => clients.claim())));
