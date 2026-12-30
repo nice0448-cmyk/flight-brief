@@ -1,4 +1,4 @@
-const V = 'brief-ff32d8522d91';
+const V = 'brief-221953fc45f7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 addEventListener('install', e => e.waitUntil(
   (async () => {
